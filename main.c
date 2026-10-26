@@ -3,6 +3,9 @@
 #include <unistd.h>
 #include <time.h>
 
+// Distance terre - lune --> 384'467km
+// Fin atmosphere terre --> ~100km ~120km
+
 typedef struct{
     float mass; // masse totale de la fusee (kg)
     float fuel; // masse de carburant restant (kg)
@@ -13,6 +16,7 @@ typedef struct{
 
 const float GRAVITY = 9.81; // 9.81 m/s^2
 const float DT = 0.1; // petit pas de temps (s)
+const float DIST_EARTH_MOON = 384467;
 
 int main(void)
 {
