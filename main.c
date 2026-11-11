@@ -7,8 +7,9 @@
 // Fin atmosphere terre --> ~100km - ~120km --> 100'000m - 120'000
 
 typedef struct{
-    float mass; // masse totale de la fusee (kg)
+    float emptyMass; // masse a vide de la fusee (kg)
     float fuel; // masse de carburant restant (kg)
+    float propellant; // masse de propulsant (kg)
     float thrust; // poussee du moteur (Newtons)
     float altitude; // hauteur actuelle (m)
     float velocity; // vitesse verticale (m/s)
@@ -47,10 +48,10 @@ float CalculerResistanceAir(float velocity, float altitude)
 // C'est la vitesse ou poussee = poids + resistance :
 //   thrust - masse*g = 0.5 * rho * vMax^2 * Cd * A
 // Donc vMax depend de : thrust, masse (donc carburant), et densite (resistance).
-float CalculerVitesseMax(float thrust, float mass, float altitude)
+float CalculerVitesseMax(float thrust, float totalMass, float altitude)
 {
     float densite = CalculerDensiteAir(altitude);
-    float forceExcedentaire = thrust - (GRAVITY * mass);
+    float forceExcedentaire = thrust - (GRAVITY * totalMass);
 
     // Pas assez de poussee pour monter
     if (forceExcedentaire <= 0.0f)
@@ -65,7 +66,8 @@ float CalculerVitesseMax(float thrust, float mass, float altitude)
 int main(void)
 {
     Rocket rocket = {0};
-    rocket.mass = 50000;
+    rocket.emptyMass = 50000; // masse a vide (kg)
+    rocket.propellant = 142000; // en kg
     rocket.thrust = 800000;
     rocket.fuel = 15000;
     float time = 0; // temps ecoule (s)
@@ -81,7 +83,6 @@ int main(void)
         if (rocket.fuel > 0)
         {
             rocket.fuel -= 200 * DT;
-            rocket.mass -= 200 * DT;
 
             if (rocket.fuel < 0)
                 rocket.fuel = 0;
@@ -89,22 +90,23 @@ int main(void)
         else
             rocket.thrust = 0;
 
+        float totalMass = rocket.emptyMass + rocket.fuel;
         densiteAir = CalculerDensiteAir(rocket.altitude);
         resistanceAir = CalculerResistanceAir(rocket.velocity, rocket.altitude);
-        vitesseMax = CalculerVitesseMax(rocket.thrust, rocket.mass, rocket.altitude);
+        vitesseMax = CalculerVitesseMax(rocket.thrust, totalMass, rocket.altitude);
 
         // Force nette :
         //   en montee  : poussee - poids - resistance
         //   en descente: poussee - poids + resistance  (l'air freine la chute)
         if (rocket.velocity > 0)
-            netForce = rocket.thrust - (GRAVITY * rocket.mass) - resistanceAir;
+            netForce = rocket.thrust - (GRAVITY * totalMass) - resistanceAir;
         else if (rocket.velocity < 0)
-            netForce = rocket.thrust - (GRAVITY * rocket.mass) + resistanceAir;
+            netForce = rocket.thrust - (GRAVITY * totalMass) + resistanceAir;
         else
-            netForce = rocket.thrust - (GRAVITY * rocket.mass);
+            netForce = rocket.thrust - (GRAVITY * totalMass);
 
         // Acceleration = Force nette / Masse
-        acceleration = netForce / rocket.mass;
+        acceleration = netForce / totalMass;
 
         // Nouvelle vitesse
         rocket.velocity = rocket.velocity + (acceleration * DT);
@@ -128,7 +130,7 @@ int main(void)
         printf("Air density         : %0.3fkg/m3\n", densiteAir);
         printf("Fuel left           : %0.1fkg\n", rocket.fuel);
         printf("Thrust              : %0.0fN\n", rocket.thrust);
-        printf("Mass                : %0.1fkg\n", rocket.mass);
+        printf("Mass                : %0.1fkg\n", totalMass);
         printf("Time                : %0.1fs\n", time);
         usleep(100000);
     }
