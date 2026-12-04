@@ -15,8 +15,8 @@ Ce modèle suffit à illustrer quelques notions, mais ne représente pas encore 
 
 ## Priorité 1 — fiabiliser le modèle de vol existant
 
-- [ ] **Définir les paramètres du véhicule et du moteur** : séparer masse à vide, masse de propergol, débit massique, poussée nominale, durée de combustion, aire de référence et coefficient de traînée. Vérifier que la masse initiale correspond bien à la somme des masses à vide et de propergol. 
-- [ ] **Lier consommation et poussée** : faire évoluer la masse via un débit massique explicite et calculer la poussée à partir des paramètres moteur, au lieu de choisir indépendamment une consommation et une poussée arbitraires. Permettre l’arrêt du moteur lorsque le propergol est épuisé.
+- [x] **Définir les paramètres du véhicule et du moteur** : séparer masse à vide, masse de propergol, débit massique, poussée nominale, durée de combustion, aire de référence et coefficient de traînée. Vérifier que la masse initiale correspond bien à la somme des masses à vide et de propergol. 
+- [x] **Lier consommation et poussée** : faire évoluer la masse via un débit massique explicite et calculer la poussée à partir des paramètres moteur, au lieu de choisir indépendamment une consommation et une poussée arbitraires. Permettre l’arrêt du moteur lorsque le propergol est épuisé.
 - [ ] **Calculer les forces avec un signe cohérent** : appliquer la traînée dans la direction opposée au vecteur vitesse. Retirer le plafonnement artificiel de vitesse et laisser l’intégration des forces produire l’évolution physique.
 - [ ] **Gérer les états limites** : éviter une masse nulle ou négative, détecter le décollage (poussée supérieure au poids), empêcher la fusée de traverser le sol et distinguer l’arrêt moteur, l’apogée, l’impact et l’objectif atteint.
 - [ ] **Améliorer l’intégration numérique** : remplacer l’Euler semi-implicite actuel par une méthode mieux contrôlée (par exemple RK4), ou conserver une méthode simple avec pas adaptatif et tests de convergence. Traiter précisément les événements comme l’épuisement du carburant.
